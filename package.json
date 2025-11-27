@@ -9,7 +9,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "electron": "electron .",
-    "electron:build": "ng build --configuration=production --base-href ./ && electron ."
+    "electron:build": "ng build --configuration=production --base-href ./ && electron .",
+    "firebase:deploy": "ng build && firebase deploy --only hosting"
   },
   "prettier": {
     "overrides": [
