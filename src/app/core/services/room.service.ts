@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, Timestamp, collection, collectionData, doc, docData, query, setDoc, where } from '@angular/fire/firestore';
+import { Firestore, Timestamp, collection, collectionData, doc, docData, query, setDoc, where, getDocs, writeBatch } from '@angular/fire/firestore';
 import { Auth, authState } from '@angular/fire/auth';
 import { map, Observable, switchMap } from 'rxjs';
 
@@ -78,6 +78,28 @@ export class RoomService {
   async deleteRoom(id: string): Promise<void> {
     const user = this.auth.currentUser;
     if (!user?.uid) throw new Error('Not authenticated');
+    // Delete all messages under rooms/{id}/messages in batches, then delete the room
+    // 1) Collect messages
+    const messagesCol = collection(this.db, `rooms/${id}/messages`);
+    const messagesSnap = await getDocs(messagesCol);
+    // 2) Batch delete up to 500 per batch
+    let batch = writeBatch(this.db);
+    let counter = 0;
+    const commits: Promise<void>[] = [];
+    messagesSnap.forEach(msgDoc => {
+      batch.delete(msgDoc.ref);
+      counter++;
+      if (counter % 450 === 0) { // stay safe under 500 op limit
+        // commit and start a new batch
+        commits.push(batch.commit());
+        batch = writeBatch(this.db);
+      }
+    });
+    // commit remaining
+    commits.push(batch.commit());
+    await Promise.all(commits);
+
+    // 3) Delete the room document
     const ref = doc(this.db, `rooms/${id}`);
     const { deleteDoc } = await import('@angular/fire/firestore');
     await deleteDoc(ref);

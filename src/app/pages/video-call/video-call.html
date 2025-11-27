@@ -1,0 +1,5 @@
+<main id="app-container" class="main">
+  <app-remote-stream #remoteStreamsContainer></app-remote-stream>
+  <app-local-stream *ngIf="isLocalStreamVisible" (leaveChannel)="handleLeaveChannel()"></app-local-stream>
+  <app-join-modal *ngIf="isJoinModalVisible" (joinChannel)="handleJoinChannel()"></app-join-modal>
+</main>

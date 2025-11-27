@@ -30,12 +30,12 @@ export const routes: Routes = [
   {
     path: 'register',
     loadComponent: () => import('./pages/auth/register.component').then(m => m.RegisterComponent),
+  },  {
+    path: 'call',
+    loadComponent: () => import('./pages/video-call/video-call').then(m => m.VideoCall),
   },
   // Keep backward compatibility: redirect old /admin route to /dashboard
   { path: 'admin', redirectTo: 'dashboard', pathMatch: 'full' },
-  {
-    path: 'room/:roomId',
-    loadComponent: () => import('./pages/room/video-room.component').then(m => m.VideoRoomComponent),
-  },
+
   { path: '**', redirectTo: '' }
 ];
