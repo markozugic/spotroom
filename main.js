@@ -14,6 +14,9 @@ function createWindow() {
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
+            // Make OAuth popups work in Electron
+            // Allows window.open to create real native windows so Firebase Google popup can appear
+            nativeWindowOpen: true,
             enableRemoteModule: false,
         }
     });
